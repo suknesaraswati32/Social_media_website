@@ -70,7 +70,7 @@ export const updateUserProfile=async(req,res)=>{
     const existingUser=await User.findOne({$or:[{username},{email}]})
 
     if(existingUser){
-      if(existingUser || String(existingUser._id)!==String(user._id)){
+      if(existingUser && String(existingUser._id)!==String(user._id)){
         return res.status(400).json({message:"Username or Email already exists"})
       }
     }
@@ -79,5 +79,34 @@ export const updateUserProfile=async(req,res)=>{
     return res.json({message:"User Profile Updated Successfully"})
   }catch(err){
     return res.status(500).json({message:err.message})
+  }
+}
+
+export const getUserAndProfile=async(req,res)=>{
+  try{
+     const {token}=req.body;
+     const user=await User.findOne({token})
+     if(!user) return res.status(404).json({message:"User not found"})
+
+     const userProfile=  await Profile.findOne({userId:user._id}).populate("userId","name email username profilePicture")
+      return res.json({user:userProfile})
+  }
+  catch(err){
+    return res.status(500).json({message:err.message})
+  }
+}
+
+
+export const updateProfileData=async(req,res)=>{
+  try{
+    const {token,...newProfileData}=req.body;
+    const user= await User.findOne({token})
+    if(!user) return res.status(404).json({message:"User not found"})
+    const UserProfile  =await Profile.findOne({userId:user._id})
+   Object.assign(UserProfile,newProfileData)
+   await UserProfile.save()
+    
+  }catch{
+
   }
 }

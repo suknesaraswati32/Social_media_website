@@ -16,3 +16,37 @@ Content-Type: application/json
   "email": "john.doe@example.com",
   "password": "securepassword"
 }
+
+###
+GET  http://localhost:8080/get_user_and_profile 
+Content-Type: application/json
+
+{
+  "token": "43bd284db611c0b8d9f5de8abfc4154f8d4763ca050e3e81c150385841f67a65"
+}
+
+
+###
+POST http://localhost:8080/update_profile_data
+Content-Type: application/json
+
+{
+  "token": "ee286b6200a923f1043a615e8dec73833a678d71abdf2e8640a214841589a8b4",
+  "name": "Johnathan Doe",
+  "bio": "Software Developer and Tech Enthusiast",
+  "currentPost":"CTO",
+  "Pastwork":[
+    {
+      "company":"Microsoft",
+      "position":"CTO",
+      "years":"2+"
+    }
+  ],
+  "education":[
+    {
+    "school":"IIIT",
+    "degree":"B.Tech",
+    "fieldOfStudy":"2015-2019"
+    }
+  ]
+}
