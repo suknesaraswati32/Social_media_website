@@ -1,5 +1,5 @@
 import {Router} from "express";
-import {register,login,uploadProfilePicture,updateUserProfile,getUserAndProfile,updateProfileData} from "../controlers/user.controller.js"
+import {register,login,uploadProfilePicture,updateUserProfile,getUserAndProfile,updateProfileData, getALLUserProfile, downloadProfile} from "../controlers/user.controller.js"
 import multer from "multer"
 const router=Router();
 
@@ -23,4 +23,6 @@ router.route("/login").post(login)
 router.route("/user_update").post(updateUserProfile)
 router.route("/get_user_and_profile").get(getUserAndProfile)
 router.route("/update_profile_data").post(updateProfileData)
+router.route("/user/get_all_users").get(getALLUserProfile)
+router.route("/user/download_resume").get(downloadProfile)
 export default router;

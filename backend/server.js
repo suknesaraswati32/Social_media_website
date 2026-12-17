@@ -10,6 +10,7 @@ app.use(cors())
 app.use(express.json())
 app.use(postRoutes)
 app.use(userRoutes)
+app.use(express.static('uploads'))
 const start=async()=>{
   const connectDB=await mongoose.connect("mongodb+srv://suknesaraswati8_db_user:eOHUjm0wKYYjIC10@socialmedia.pu5p0nm.mongodb.net/")
   app.listen(8080,()=>{
