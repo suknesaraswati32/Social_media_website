@@ -127,7 +127,7 @@ export const updateProfileData=async(req,res)=>{
     const {token,...newProfileData}=req.body;
     const user= await User.findOne({token})
     if(!user) return res.status(404).json({message:"User not found"})
-    const UserProfile  =await Profile.findOne({userId:user._id})
+    const UserProfile =await Profile.findOne({userId:user._id})
    Object.assign(UserProfile,newProfileData)
    await UserProfile.save()
     
