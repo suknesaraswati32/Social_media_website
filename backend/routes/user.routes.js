@@ -1,6 +1,7 @@
 import {Router} from "express";
 import {register,login,uploadProfilePicture,updateUserProfile,getUserAndProfile,updateProfileData, getALLUserProfile, downloadProfile, getMyConnectionsRequests, acceptConnectionRequest,sendConnectionRequest,whatAreMyConnections} from "../controlers/user.controller.js"
 import multer from "multer"
+import Wrapasync from '../utils/Wrapasync.js'
 const router=Router();
 
 const storage=multer.diskStorage({
@@ -15,18 +16,18 @@ const storage=multer.diskStorage({
 const upload=multer({storage:storage})
 
 router.route("/update_profile_picture")
-.post(upload.single("profile_picture"),uploadProfilePicture)
+.post(upload.single("profile_picture"),Wrapasync(uploadProfilePicture))
 
-router.route("/register").post(register)
+router.route("/register").post(Wrapasync(register))
 
-router.route("/login").post(login)
-router.route("/user_update").post(updateUserProfile)
-router.route("/get_user_and_profile").get(getUserAndProfile)
-router.route("/update_profile_data").post(updateProfileData)
-router.route("/user/get_all_users").get(getALLUserProfile)
-router.route("/user/download_resume").get(downloadProfile)
-router.route('/user/send_connection_request').post(sendConnectionRequest);
-router.route('/user/getConnectionRequest').get(getMyConnectionsRequests)
-router.route('/user/user_connection_request').get(whatAreMyConnections)
-router.route('/user/accept_connection_request').post(acceptConnectionRequest)
+router.route("/login").post(Wrapasync(login))
+router.route("/user_update").post(Wrapasync(updateUserProfile))
+router.route("/get_user_and_profile").get(Wrapasync(getUserAndProfile))
+router.route("/update_profile_data").post(Wrapasync(updateProfileData))
+router.route("/user/get_all_users").get(Wrapasync(getALLUserProfile))
+router.route("/user/download_resume").get(Wrapasync(downloadProfile))
+router.route('/user/send_connection_request').post(Wrapasync(sendConnectionRequest));
+router.route('/user/getConnectionRequest').get(Wrapasync(getMyConnectionsRequests))
+router.route('/user/user_connection_request').get(Wrapasync(whatAreMyConnections))
+router.route('/user/accept_connection_request').post(Wrapasync(acceptConnectionRequest))
 export default router;
