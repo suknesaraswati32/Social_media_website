@@ -4,7 +4,7 @@ import dotenv from "dotenv"
 import mongoose from "mongoose"
 import postRoutes from "./routes/posts.routes.js"
 import userRoutes from "./routes/user.routes.js"
-import ExpressError from "../utils/Expresserror.js"
+import ExpressError from "./utils/Expresserror.js"
 dotenv.config()
 const app=express()
 app.use(cors())

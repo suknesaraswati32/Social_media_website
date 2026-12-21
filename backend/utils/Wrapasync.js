@@ -1,5 +1,5 @@
-export const Wrapasync= async (fn)=>{
+export const Wrapasync=(fn)=>{
   return (req,res,next)=>{
-    fn(req,res,next).catch(next())
+    fn(req,res,next).catch(next)
   }
 }

@@ -1,7 +1,8 @@
 import {Router} from "express";
 import {register,login,uploadProfilePicture,updateUserProfile,getUserAndProfile,updateProfileData, getALLUserProfile, downloadProfile, getMyConnectionsRequests, acceptConnectionRequest,sendConnectionRequest,whatAreMyConnections} from "../controlers/user.controller.js"
 import multer from "multer"
-import Wrapasync from '../utils/Wrapasync.js'
+import {Wrapasync} from '../utils/Wrapasync.js'
+import { validateUser,validateLogin } from "../middleware/middleware.js";
 const router=Router();
 
 const storage=multer.diskStorage({
@@ -18,9 +19,9 @@ const upload=multer({storage:storage})
 router.route("/update_profile_picture")
 .post(upload.single("profile_picture"),Wrapasync(uploadProfilePicture))
 
-router.route("/register").post(Wrapasync(register))
+router.route("/register").post(validateUser,Wrapasync(register))
 
-router.route("/login").post(Wrapasync(login))
+router.route("/login").post(validateLogin,Wrapasync(login))
 router.route("/user_update").post(Wrapasync(updateUserProfile))
 router.route("/get_user_and_profile").get(Wrapasync(getUserAndProfile))
 router.route("/update_profile_data").post(Wrapasync(updateProfileData))
