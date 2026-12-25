@@ -1,0 +1,304 @@
+
+.loginPage {
+  min-height: 100vh;
+  display: flex;
+  background: #ffffff;
+  font-family: Arial, sans-serif;
+}
+
+/* LEFT SECTION */
+
+.loginLeft {
+  width: 40%;
+  min-height: 100vh;
+  padding: 65px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+
+  background:
+    radial-gradient(circle at 15% 15%,
+      #f4b6a9 0%, transparent 38%),
+    radial-gradient(circle at 85% 90%,
+      #8cc7ee 0%, transparent 40%),
+    #f2f2f0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 27px;
+  font-weight: bold;
+  color: #222;
+}
+
+.brandLogo {
+  width: 250px;
+  height: 250px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.heroContent {
+  margin-top: 70px;
+  position: relative;
+  z-index: 1;
+}
+.heroContent h1 {
+  font-size: clamp(32px, 3.5vw, 48px);
+  line-height: 1.22;
+  font-weight: 400;
+  color: #171717;
+}
+
+.community {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: auto;
+  padding-bottom: 15px;
+}
+
+.avatars {
+  display: flex;
+  align-items: center;
+}
+
+.avatars img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid white;
+  object-fit: cover;
+  margin-left: -9px;
+}
+
+.avatars img:first-child {
+  margin-left: 0;
+}
+
+.community p {
+  font-size: 13px;
+  color: #222;
+}
+
+/* RIGHT SECTION */
+
+.loginRight {
+  width: 60%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: #fff;
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 390px;
+  padding: 35px;
+  border: 1px solid #e0ded8;
+  border-radius: 10px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+}
+
+.loginCard h2 {
+  font-size: 19px;
+  text-align: center;
+  margin-bottom: 30px;
+  color: #202020;
+}
+
+/* GOOGLE BUTTON */
+
+.googleBtn {
+  width: 100%;
+  height: 43px;
+  background: white;
+  border: 1px solid #dedede;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.googleBtn img {
+  width: 19px;
+  height: 19px;
+}
+
+.googleBtn:hover {
+  background: #f8f8f8;
+}
+
+/* SEPARATOR */
+
+.separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+  color: #888;
+  font-size: 13px;
+}
+
+.separator::before,
+.separator::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5e5e5;
+}
+
+/* FORM */
+
+.formGroup {
+  margin-bottom: 15px;
+}
+
+.formGroup label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.formGroup input {
+  width: 100%;
+  height: 43px;
+  padding: 10px;
+  border: 1px solid #cfcfcf;
+  border-radius: 5px;
+  font-size: 14px;
+  outline: none;
+}
+
+.formGroup input:focus {
+  border-color: #8061c9;
+  box-shadow: 0 0 0 2px rgba(128, 97, 201, 0.12);
+}
+
+.formGroup input::placeholder {
+  color: #999;
+}
+
+/* LOGIN OPTIONS */
+
+.loginOptions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 15px;
+}
+
+.loginOptions a {
+  font-size: 12px;
+  color: #444;
+  text-decoration: none;
+}
+
+.loginBtn {
+  padding: 10px 20px;
+  background: #15a05b;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.loginBtn:hover {
+  background: #10864b;
+}
+
+/* SIGNUP */
+
+.signupText {
+  margin-top: 100px;
+  font-size: 13px;
+  color: #777;
+}
+
+.signupText a {
+  color: #333;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+  .loginPage {
+    flex-direction: column;
+  }
+
+  .loginLeft,
+  .loginRight {
+    width: 100%;
+  }
+
+  .loginLeft {
+    min-height: 350px;
+    padding: 35px;
+  }
+
+  .heroContent {
+    margin-top: 40px;
+  }
+
+  .community {
+    margin-top: 40px;
+  }
+
+  .loginRight {
+    min-height: 550px;
+  }
+
+  .signupText {
+    margin-top: 50px;
+  }
+}
+
+@media (max-width: 420px) {
+  .loginCard {
+    padding: 22px;
+  }
+
+  .heroContent h1 {
+    font-size: 34px;
+  }
+}
+
+
+
+
+
+.brandLogo {
+  width: 150px;
+  height: 55px;
+  object-fit: contain;
+  animation: logoFloat 3s ease-in-out infinite;
+  transition: transform 0.3s ease;
+}
+
+.brandLogo:hover {
+  transform: scale(1.08);
+}
+
+@keyframes logoFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}

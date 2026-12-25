@@ -18,9 +18,7 @@ const upload=multer({storage:storage})
 
 router.route("/update_profile_picture")
 .post(upload.single("profile_picture"),Wrapasync(uploadProfilePicture))
-
 router.route("/register").post(validateUser,Wrapasync(register))
-
 router.route("/login").post(validateLogin,Wrapasync(login))
 router.route("/user_update").post(Wrapasync(updateUserProfile))
 router.route("/get_user_and_profile").get(Wrapasync(getUserAndProfile))
