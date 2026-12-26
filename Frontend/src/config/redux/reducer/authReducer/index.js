@@ -1,6 +1,6 @@
 import  {createSlice}  from "@reduxjs/toolkit"
 // import { loginUser, registerUser } from "../postAction"
-import {loginUser,registerUser} from "../../action/authAction"
+import {loginUser,registerUser,googleLoginUser} from "../../action/authAction"
 const initialState={
   user:[],
   isError:false,
@@ -55,6 +55,26 @@ const authSlice=createSlice({
       state.isError=true;
       state.message=action.payload
     })
+    .addCase(googleLoginUser.pending, (state) => {
+  state.isLoading = true;
+  state.isError = false;
+})
+
+.addCase(googleLoginUser.fulfilled, (state, action) => {
+  state.isLoading = false;
+  state.isError = false;
+  state.isSuccess = true;
+  state.loggedin = true;
+  state.user = action.payload.user;
+  state.message = "Google login successful";
+})
+
+.addCase(googleLoginUser.rejected, (state, action) => {
+  state.isLoading = false;
+  state.isError = true;
+  state.message =
+    action.payload?.message || "Google login failed";
+})
   }
 })
 

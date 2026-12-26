@@ -5,9 +5,13 @@ import crypto from 'crypto';
 import PDFDocument from 'pdfkit'
 import fs from 'fs'
 import ConnectionRequest from "../models/connections.model.js";
+import { OAuth2Client } from "google-auth-library";
 export const activeCheck=async(req,res)=>{
   return res.status(200).json({message:"Running"})
 }
+const googleClient = new OAuth2Client(
+  process.env.GOOGLE_CLIENT_ID
+);
 
 const convertUserDataTOPDF=async (userData)=>{
     const doc=new PDFDocument();
@@ -197,3 +201,140 @@ export const acceptConnectionRequest=async(req,res)=>{
       await connection.save()
       return res.json({message:"Request Updated"})
 }
+
+
+
+export const googleLogin = async (req, res) => {
+  try {
+    const { credential } = req.body;
+
+    if (!credential) {
+      return res.status(400).json({
+        message: "Google credential is required"
+      });
+    }
+
+    // Verify Google's ID token
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+
+    const payload = ticket.getPayload();
+
+    const {
+      sub,
+      email,
+      email_verified,
+      name,
+      picture,
+      hd
+    } = payload;
+
+    if (!sub || !email || !email_verified) {
+      return res.status(401).json({
+        message: "Invalid Google account"
+      });
+    }
+
+    // Find existing Google account
+    let user = await User.findOne({
+      googleId: sub
+    });
+
+    // Check whether email already exists
+    if (!user) {
+      const existingUser = await User.findOne({ email });
+
+      if (existingUser) {
+        // Avoid silently linking an unrelated account.
+        const googleControlsEmail =
+          email.endsWith("@gmail.com") || Boolean(hd);
+
+        if (!googleControlsEmail) {
+          return res.status(409).json({
+            message:
+              "Please log in with your existing account before linking Google."
+          });
+        }
+
+        if (
+          existingUser.googleId &&
+          existingUser.googleId !== sub
+        ) {
+          return res.status(409).json({
+            message: "This email is linked to another Google account"
+          });
+        }
+
+        user = existingUser;
+        user.googleId = sub;
+      } else {
+        // Generate a unique username
+        const baseUsername = email
+          .split("@")[0]
+          .replace(/[^a-zA-Z0-9_]/g, "");
+
+        let username;
+
+        do {
+          username =
+            `${baseUsername}_${crypto.randomBytes(3).toString("hex")}`;
+        } while (await User.findOne({ username }));
+
+        // Generate random password for existing schema requirement
+        const randomPassword =
+          crypto.randomBytes(32).toString("hex");
+
+        const hashedPassword = await bcrypt.hash(
+          randomPassword,
+          10
+        );
+
+        // Create new user
+        user = new User({
+          name: name || "Google User",
+          email,
+          username,
+          password: hashedPassword,
+          googleId: sub,
+          profilePicture: picture
+        });
+
+        await user.save();
+
+        // Create profile for new user
+        const profile = new Profile({
+          userId: user._id
+        });
+
+        await profile.save();
+      }
+    }
+
+    // Generate your application's login token
+    const token = crypto.randomBytes(32).toString("hex");
+
+    user.token = token;
+    await user.save();
+
+    // Never send password or token field inside user object
+    const safeUser = user.toObject();
+
+    delete safeUser.password;
+    delete safeUser.token;
+
+    return res.status(200).json({
+      message: "Google login successful",
+      token,
+      user: safeUser
+    });
+
+  } catch (error) {
+    console.error("Google login error:", error);
+
+    return res.status(401).json({
+      message: "Google authentication failed"
+    });
+  }
+};

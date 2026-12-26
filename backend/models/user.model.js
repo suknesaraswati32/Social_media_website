@@ -30,6 +30,11 @@ const UserSchema=new mongoose.Schema({
       type:Date,
       default:Date.now
   },
+  googleId: {
+  type: String,
+  unique: true,
+  sparse: true
+},
   token:{
     type:String,
     default:""

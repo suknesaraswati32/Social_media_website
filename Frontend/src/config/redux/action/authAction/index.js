@@ -46,3 +46,31 @@ export const registerUser = createAsyncThunk(
     }
   }
 );
+
+export const googleLoginUser = createAsyncThunk(
+  "user/googleLogin",
+  async (credential, thunkAPI) => {
+    try {
+      const response = await clientServer.post("/google-login", {
+        credential: credential
+      });
+
+      if (!response.data.token) {
+        return thunkAPI.rejectWithValue({
+          message: "Token not received"
+        });
+      }
+
+      localStorage.setItem("token", response.data.token);
+
+      return response.data;
+
+    } catch (err) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data || {
+          message: "Google login failed"
+        }
+      );
+    }
+  }
+);

@@ -3,6 +3,7 @@ import {register,login,uploadProfilePicture,updateUserProfile,getUserAndProfile,
 import multer from "multer"
 import {Wrapasync} from '../utils/Wrapasync.js'
 import { validateUser,validateLogin } from "../middleware/middleware.js";
+import { googleLogin } from "../controlers/user.controller.js";
 const router=Router();
 
 const storage=multer.diskStorage({
@@ -29,4 +30,5 @@ router.route('/user/send_connection_request').post(Wrapasync(sendConnectionReque
 router.route('/user/getConnectionRequest').get(Wrapasync(getMyConnectionsRequests))
 router.route('/user/user_connection_request').get(Wrapasync(whatAreMyConnections))
 router.route('/user/accept_connection_request').post(Wrapasync(acceptConnectionRequest))
+router.post("/google-login",Wrapasync(googleLogin));
 export default router;

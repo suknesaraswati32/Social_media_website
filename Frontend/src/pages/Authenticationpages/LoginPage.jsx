@@ -2,11 +2,15 @@
 import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import { GoogleLogin } from "@react-oauth/google";
+
+import {
+  googleLoginUser,
+  loginUser
+} from "../../config/redux/action/authAction";
 
 import styles from "./LoginPage.module.css";
 import logo from "../../assets/logo.png";
-
-import { loginUser } from "../../config/redux/action/authAction";
 
 const LoginPage = () => {
   const dispatch = useDispatch();
@@ -19,6 +23,7 @@ const LoginPage = () => {
   const [validated, setValidated] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+  // Normal email/password login
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -27,14 +32,12 @@ const LoginPage = () => {
     setValidated(true);
     setErrorMessage("");
 
-    // Bootstrap form validation
     if (!form.checkValidity()) {
       e.stopPropagation();
       return;
     }
 
     try {
-      // Call Redux login action
       await dispatch(
         loginUser({
           email,
@@ -42,15 +45,39 @@ const LoginPage = () => {
         })
       ).unwrap();
 
-      // Login successful
       navigate("/home");
 
     } catch (error) {
-      // Display backend error without popup
       const message =
         typeof error === "string"
           ? error
           : error?.message || "Invalid email or password";
+
+      setErrorMessage(message);
+    }
+  };
+
+  // Google login
+  const handleGoogleSuccess = async (credentialResponse) => {
+    try {
+      setErrorMessage("");
+
+      if (!credentialResponse.credential) {
+        setErrorMessage("Google credential not received");
+        return;
+      }
+
+      await dispatch(
+        googleLoginUser(credentialResponse.credential)
+      ).unwrap();
+
+      navigate("/home");
+
+    } catch (error) {
+      const message =
+        typeof error === "string"
+          ? error
+          : error?.message || "Google login failed";
 
       setErrorMessage(message);
     }
@@ -91,25 +118,33 @@ const LoginPage = () => {
 
       </div>
 
-      {/* Right Section */}
       <div className={styles.loginRight}>
 
         <div className={styles.loginCard}>
 
           <h2>Log in to SkillOrbit</h2>
 
-          <button className={styles.googleBtn} type="button">
-            <img
-              src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-              alt="Google"
+          {/* Google Login */}
+          <div className={styles.googleBtn}>
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={() => {
+                setErrorMessage(
+                  "Google sign-in failed. Please try again."
+                );
+              }}
+              theme="outline"
+              shape="rectangular"
+              text="continue_with"
+              width="300"
             />
-            Continue with Google
-          </button>
+          </div>
 
           <div className={styles.separator}>
             <span>or</span>
           </div>
 
+          {/* Email and Password Login */}
           <form
             noValidate
             onSubmit={handleSubmit}
@@ -126,10 +161,6 @@ const LoginPage = () => {
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-
-              {/* <div className="invalid-feedback">
-                Please enter a valid email address.
-              </div> */}
             </div>
 
             <div className={styles.formGroup}>
@@ -143,13 +174,8 @@ const LoginPage = () => {
                 required
                 minLength={8}
               />
-
-              {/* <div className="invalid-feedback">
-                Password must contain at least 8 characters.
-              </div> */}
             </div>
 
-            {/* Backend error message */}
             {errorMessage && (
               <div className="alert alert-danger mt-2" role="alert">
                 {errorMessage}
