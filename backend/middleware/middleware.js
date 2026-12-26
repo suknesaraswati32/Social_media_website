@@ -1,4 +1,4 @@
-import { UserSchema } from "../schema.js"
+import { UserSchema,LoginSchema } from "../schema.js"
 import ExpressError from "../utils/Expresserror.js"
 
 export const validateUser = (req, res, next) => {

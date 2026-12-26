@@ -1,18 +1,61 @@
 
 import React, { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+
 import styles from "./LoginPage.module.css";
 import logo from "../../assets/logo.png";
-// import {useRouter} from 'next/router'
-// import { useSelector } from "react-redux";
+
+import { loginUser } from "../../config/redux/action/authAction";
+
 const LoginPage = () => {
-  // const authState=useSelector((state)=>state.auth)
-  // const router=useRouter()
-  // // const isLoginMethod=useState(false)
-  // useEffect(()=>{
-  //   if(authState.loggedIn){
-  //     router.push("/dashboard")
-  //   }
-  // })
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const { isLoading } = useSelector((state) => state.auth);
+
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [validated, setValidated] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const form = e.currentTarget;
+
+    setValidated(true);
+    setErrorMessage("");
+
+    // Bootstrap form validation
+    if (!form.checkValidity()) {
+      e.stopPropagation();
+      return;
+    }
+
+    try {
+      // Call Redux login action
+      await dispatch(
+        loginUser({
+          email,
+          password,
+        })
+      ).unwrap();
+
+      // Login successful
+      navigate("/home");
+
+    } catch (error) {
+      // Display backend error without popup
+      const message =
+        typeof error === "string"
+          ? error
+          : error?.message || "Invalid email or password";
+
+      setErrorMessage(message);
+    }
+  };
+
   return (
     <div className={styles.loginPage}>
 
@@ -24,7 +67,6 @@ const LoginPage = () => {
             alt="SkillOrbit Logo"
             className={styles.brandLogo}
           />
-          {/* <span>SkillOrbit</span> */}
         </div>
 
         <div className={styles.heroContent}>
@@ -68,22 +110,51 @@ const LoginPage = () => {
             <span>or</span>
           </div>
 
-          <form>
+          <form
+            noValidate
+            onSubmit={handleSubmit}
+            className={validated ? "was-validated" : ""}
+          >
+
             <div className={styles.formGroup}>
               <label>Email</label>
+
               <input
                 type="email"
                 placeholder="you@youremail.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
               />
+
+              {/* <div className="invalid-feedback">
+                Please enter a valid email address.
+              </div> */}
             </div>
 
             <div className={styles.formGroup}>
               <label>Password</label>
+
               <input
                 type="password"
                 placeholder="At least 8 character long"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={8}
               />
+
+              {/* <div className="invalid-feedback">
+                Password must contain at least 8 characters.
+              </div> */}
             </div>
+
+            {/* Backend error message */}
+            {errorMessage && (
+              <div className="alert alert-danger mt-2" role="alert">
+                {errorMessage}
+              </div>
+            )}
 
             <div className={styles.loginOptions}>
               <a href="/forgot-password">Forgot Password?</a>
@@ -91,10 +162,12 @@ const LoginPage = () => {
               <button
                 type="submit"
                 className={styles.loginBtn}
+                disabled={isLoading}
               >
-                Log In
+                {isLoading ? "Logging in..." : "Log In"}
               </button>
             </div>
+
           </form>
 
         </div>

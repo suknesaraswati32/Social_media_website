@@ -23,7 +23,26 @@ export const loginUser=createAsyncThunk(
   }
 )
 
-export const registerUser=createAsyncThunk(
+
+export const registerUser = createAsyncThunk(
   "user/register",
-  async(User,thunkAPI)=>{}
-)
+  async (User, thunkAPI) => {
+    try {
+      const response = await clientServer.post("/register", {
+        username: User.username,
+        password: User.password,
+        email: User.email,
+        name: User.name
+      });
+
+      return response.data;
+
+    } catch (err) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data || {
+          message: "Registration failed. Please try again."
+        }
+      );
+    }
+  }
+);
