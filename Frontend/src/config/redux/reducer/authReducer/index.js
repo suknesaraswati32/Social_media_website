@@ -75,6 +75,14 @@ const authSlice=createSlice({
   state.message =
     action.payload?.message || "Google login failed";
 })
+.addCase(getAboutUser.fulfilled,(state,action)=>{
+   state.isLoading=false;
+   state.isError=false;
+   state.profilefetched=true;
+   state.user=action.payload.profile
+   state.connections=action.payload.connections
+   state.connectionRequest=action.payload.connectionRequest
+})
   }
 })
 
