@@ -74,3 +74,44 @@ export const googleLoginUser = createAsyncThunk(
     }
   }
 );
+
+export const getAboutUser = createAsyncThunk(
+  "user/getAboutUser",
+  async ({ token }, thunkAPI) => {
+    try {
+      const response = await clientServer.get(
+        "/get_user_and_profile",
+        {
+          params: { token }
+        }
+      );
+
+      return response.data;
+    } catch (err) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data || {
+          message: "Unable to fetch user profile"
+        }
+      );
+    }
+  }
+);
+
+export const getAllUsers = createAsyncThunk(
+  "user/getAllUsers",
+  async (_, thunkAPI) => {
+    try {
+      const response = await clientServer.get(
+        "/user/get_all_users"
+      );
+
+      return response.data;
+    } catch (err) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data || {
+          message: "Unable to fetch users"
+        }
+      );
+    }
+  }
+);

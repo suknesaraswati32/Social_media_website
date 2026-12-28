@@ -1,16 +1,18 @@
 import  {createSlice}  from "@reduxjs/toolkit"
-// import { loginUser, registerUser } from "../postAction"
-import {loginUser,registerUser,googleLoginUser} from "../../action/authAction"
+import {loginUser,registerUser,googleLoginUser,getAboutUser,getAllUsers} from "../../action/authAction"
+import { getAllPosts } from "../../action/postAction/index.js";
 const initialState={
-  user:[],
+  user:undefined,
   isError:false,
   isSuccess:false,
   isLoading:false,
   loggedin:false,
   message:"",
-  profilefetched:false,
+  profileFetched:false,
   connections:[],
-  connectionRequest:[]
+  connectionRequest:[],
+  all_users:[],
+  all_profiles_fetching:false
 }
 
 const authSlice=createSlice({
@@ -75,15 +77,48 @@ const authSlice=createSlice({
   state.message =
     action.payload?.message || "Google login failed";
 })
-.addCase(getAboutUser.fulfilled,(state,action)=>{
-   state.isLoading=false;
-   state.isError=false;
-   state.profilefetched=true;
-   state.user=action.payload.profile
-   state.connections=action.payload.connections
-   state.connectionRequest=action.payload.connectionRequest
-})
+ .addCase(getAboutUser.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.isError = false;
+        state.profileFetched = true;
+        state.user = action.payload.user;
+
+        state.connections = action.payload.connections || [];
+        state.connectionRequest =
+          action.payload.connectionRequest || [];
+      })
+      .addCase(getAboutUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.isError = true;
+        state.message =
+          action.payload?.message || "Profile fetch failed";
+      })
+      .addCase(getAllUsers.pending, (state) => {
+        state.all_users_fetched = false;
+      })
+      .addCase(getAllUsers.fulfilled, (state, action) => {
+        state.all_users_fetched = true;
+        state.all_users = action.payload.profiles || [];
+      })
+      .addCase(getAllUsers.rejected, (state) => {
+        state.all_users_fetched = false;
+      })
+      .addCase(getAllPosts.pending, (state) => {
+        state.postsLoading = true;
+      })
+      .addCase(getAllPosts.fulfilled, (state, action) => {
+        state.postsLoading = false;
+        state.posts = action.payload.posts || [];
+      })
+      .addCase(getAllPosts.rejected, (state, action) => {
+        state.postsLoading = false;
+        state.isError = true;
+        state.message =
+          action.payload?.message || "Unable to load posts";
+      });
   }
 })
 
-export default authSlice.reducer
+export const { reset, handleloginUser } = authSlice.actions;
+
+export default authSlice.reducer;

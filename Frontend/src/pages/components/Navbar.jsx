@@ -1,12 +1,14 @@
 import React from 'react'
 import styles from './styles.module.css'
 import {useRouter} from 'next/router'
-import { useSelector } from 'react-redux'
+import { useSelector ,useDispatch} from 'react-redux'
 import { Bold } from 'lucide-react'
 
 export default function NavBarComponent(){
   const router=useRouter()
+  const dispatch=useDispatch()
   const authState=useSelector((state)=>state.auth)
+  
   return (
     <div className={styles.container} >
       <nav className={styles.navBar}>
@@ -19,11 +21,16 @@ export default function NavBarComponent(){
            <div style={{display:"flex",gap:"1.2rem"}} >
            <p>Hey,{authState.user.userId.name}</p>
            <p style={{fontWeight:"bold",cursor:"pointer"}}>Profile</p>
+           <p  onClick={()=>{
+            localStorage.removeItem("token")
+            router.push("/login")
+           }}style={{fontWeight:"bold",cursor:"pointer"}}>Logout</p>
            </div>
       </div>}
        {!authState.profileFetched && 
           <div onClick={()=>{
             router.push("/login")
+            dispatch(reset())
           }} className={styles.buttonJoin} >
             <p>Be a part</p>
             </div> }
