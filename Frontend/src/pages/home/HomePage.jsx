@@ -1,5 +1,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
+import Profilepic from "../../assets/default.jpg.jpeg";
 import {
   Search,
   Home,
@@ -29,15 +30,16 @@ import { BASE_URL, clientServer } from "../../config/index.js";
 import {
   getAboutUser,
   getAllUsers
-} from "../../config/redux/action/authAction";
+} from "../../config/redux/action/authAction.js";
 
 import {
-  getAllPosts
-} from "../../config/redux/action/postAction";
+  getAllPosts,
+  createPost
+} from "../../config/redux/action/postAction.js";
 
 import {
   reset
-} from "../../config/redux/reducer/authReducer";
+} from "../../config/redux/reducer/authReducer/index.js";
 
 import logo from "../../assets/logo.png";
 
@@ -177,7 +179,7 @@ export default function HomePage() {
 
   // Search posts
   const filteredPosts = useMemo(() => {
-    const posts = authState.posts || [];
+    const postState = useSelector((state) => state.posts);
     const search = searchText.toLowerCase();
 
     if (!search) return posts;
@@ -196,40 +198,34 @@ export default function HomePage() {
 
   // Create post
   const handleCreatePost = async () => {
-    if (!postText.trim() && !selectedFile) return;
+  if (!postText.trim() && !selectedFile) return;
 
-    try {
-      setIsPosting(true);
-      setNotification("");
+  try {
+    setIsPosting(true);
+    setNotification("");
 
-      const formData = new FormData();
+    await dispatch(
+      createPost({
+        file: selectedFile,
+        body: postText.trim()
+      })
+    ).unwrap();
 
-      formData.append("token", token);
-      formData.append("body", postText.trim());
+    setPostText("");
+    setSelectedFile(null);
 
-      if (selectedFile) {
-        formData.append("media", selectedFile);
-      }
+    await dispatch(getAllPosts()).unwrap();
 
-      await clientServer.post("/post", formData);
+    setNotification("Your post was published successfully.");
 
-      setPostText("");
-      setSelectedFile(null);
-
-      await dispatch(getAllPosts());
-
-      setNotification("Your post was published successfully.");
-
-    } catch (error) {
-      setNotification(
-        error.response?.data?.message || "Unable to create post."
-      );
-    } finally {
-      setIsPosting(false);
-    }
-  };
-
-
+  } catch (error) {
+    setNotification(
+      error?.message || "Unable to create post."
+    );
+  } finally {
+    setIsPosting(false);
+  }
+};
   // Like post
   const handleLike = async (postId) => {
     try {
@@ -398,8 +394,7 @@ const handleLogout = () => {
               src={userPicture}
               alt={userName}
               onError={(e) => {
-                e.currentTarget.src =
-                  "https://i.pravatar.cc/100?img=12";
+                e.currentTarget.src ={Profilepic}
               }}
             />
 
@@ -418,7 +413,7 @@ const handleLogout = () => {
       </header>
 
 
-      {/* DASHBOARD BODY */}
+      
 
       <main className={styles.mainContainer}>
 
@@ -436,8 +431,7 @@ const handleLogout = () => {
               alt={userName}
               className={styles.profileAvatar}
               onError={(e) => {
-                e.currentTarget.src =
-                  "https://i.pravatar.cc/100?img=12";
+                e.currentTarget.src ={Profilepic}
               }}
             />
 
@@ -534,7 +528,7 @@ const handleLogout = () => {
 
             <div>
               <h2>
-                Welcome back, {userName.split(" ")[0]}! 👋
+                Welcome back, {userName.split(" ")[0]}!
               </h2>
 
               <p>
@@ -605,20 +599,20 @@ const handleLogout = () => {
                 <CalendarDays size={20} />
                 Event
               </button>
-
-              <button
-                className={styles.postButton}
-                disabled={
-                  isPosting ||
-                  (!postText.trim() && !selectedFile)
-                }
-                onClick={handleCreatePost}
+              
+            <button
+              className={styles.postButton}
+              disabled={
+                isPosting ||
+                (!postText.trim() && !selectedFile)
+              }
+              onClick={handleCreatePost}
               >
-                <Plus size={17} />
+              <Plus size={17} />
+              {isPosting ? "Posting..." : "Post"}
+           </button>     
 
-                {isPosting ? "Posting..." : "Post"}
-              </button>
-
+                            
             </div>
 
           </section>
@@ -685,8 +679,7 @@ const handleLogout = () => {
                       src={postUserPicture}
                       alt={postUserName}
                       onError={(e) => {
-                        e.currentTarget.src =
-                          "https://i.pravatar.cc/100?img=12";
+                        e.currentTarget.src ={Profilepic};
                       }}
                     />
 
@@ -971,7 +964,7 @@ const handleLogout = () => {
           <section className={styles.promoCard}>
 
             <div>
-              <h3>Grow with SkillOrbit 🚀</h3>
+              <h3>Grow with SkillOrbit</h3>
 
               <p>
                 Connect with professionals, discover opportunities
