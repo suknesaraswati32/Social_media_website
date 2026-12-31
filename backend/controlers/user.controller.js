@@ -213,8 +213,6 @@ export const googleLogin = async (req, res) => {
         message: "Google credential is required"
       });
     }
-
-    // Verify Google's ID token
     const ticket = await googleClient.verifyIdToken({
       idToken: credential,
       audience: process.env.GOOGLE_CLIENT_ID
@@ -236,18 +234,14 @@ export const googleLogin = async (req, res) => {
         message: "Invalid Google account"
       });
     }
-
-    // Find existing Google account
     let user = await User.findOne({
       googleId: sub
     });
 
-    // Check whether email already exists
     if (!user) {
       const existingUser = await User.findOne({ email });
 
       if (existingUser) {
-        // Avoid silently linking an unrelated account.
         const googleControlsEmail =
           email.endsWith("@gmail.com") || Boolean(hd);
 
@@ -270,7 +264,6 @@ export const googleLogin = async (req, res) => {
         user = existingUser;
         user.googleId = sub;
       } else {
-        // Generate a unique username
         const baseUsername = email
           .split("@")[0]
           .replace(/[^a-zA-Z0-9_]/g, "");

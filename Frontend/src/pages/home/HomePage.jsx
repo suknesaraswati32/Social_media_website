@@ -27,15 +27,16 @@ import { useNavigate } from "react-router-dom";
 import styles from "./HomePage.module.css";
 
 import { BASE_URL, clientServer } from "../../config/index.js";
+
 import {
   getAboutUser,
   getAllUsers
-} from "../../config/redux/action/authAction.js";
+} from "../../config/redux/action/authAction/index.js";
 
 import {
   getAllPosts,
   createPost
-} from "../../config/redux/action/postAction.js";
+} from "../../config/redux/action/postAction/index.js";
 
 import {
   reset
@@ -176,24 +177,25 @@ export default function HomePage() {
       .slice(0, 5);
   }, [authState.all_users, currentUser?._id, searchText]);
 
+const postState = useSelector((state) => state.posts);
 
-  // Search posts
-  const filteredPosts = useMemo(() => {
-    const postState = useSelector((state) => state.posts);
-    const search = searchText.toLowerCase();
+const posts = postState.posts || [];
 
-    if (!search) return posts;
+const filteredPosts = useMemo(() => {
+  const search = searchText.toLowerCase();
 
-    return posts.filter((post) => {
-      const name = post.userId?.name || "";
-      const body = post.body || "";
+  if (!search) return posts;
 
-      return (
-        name.toLowerCase().includes(search) ||
-        body.toLowerCase().includes(search)
-      );
-    });
-  }, [authState.posts, searchText]);
+  return posts.filter((post) => {
+    const name = post.userId?.name || "";
+    const body = post.body || "";
+
+    return (
+      name.toLowerCase().includes(search) ||
+      body.toLowerCase().includes(search)
+    );
+  });
+}, [posts, searchText]);
 
 
   // Create post

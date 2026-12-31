@@ -94,30 +94,18 @@ const authSlice=createSlice({
           action.payload?.message || "Profile fetch failed";
       })
       .addCase(getAllUsers.pending, (state) => {
-        state.all_users_fetched = false;
+        all_users_fetched = false;
       })
       .addCase(getAllUsers.fulfilled, (state, action) => {
-        state.all_users_fetched = true;
-        state.all_users = action.payload.profiles || [];
+        all_users_fetched = true;
+        all_users = action.payload.profiles || [];
       })
       .addCase(getAllUsers.rejected, (state) => {
-        state.all_users_fetched = false;
+        all_users_fetched = false;
       })
-      .addCase(getAllPosts.pending, (state) => {
-        state.postsLoading = true;
-      })
-      .addCase(getAllPosts.fulfilled, (state, action) => {
-        state.postsLoading = false;
-        state.posts = action.payload.posts || [];
-      })
-      .addCase(getAllPosts.rejected, (state, action) => {
-        state.postsLoading = false;
-        state.isError = true;
-        state.message =
-          action.payload?.message || "Unable to load posts";
-      });
-  }
-})
+
+    }
+  })
 
 export const { reset, handleloginUser } = authSlice.actions;
 

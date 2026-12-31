@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { getAllPosts, createPost } from "../action/postAction";
+import { getAllPosts, createPost } from "../../action/postAction/index.js";
 
 const initialState = {
   posts: [],
