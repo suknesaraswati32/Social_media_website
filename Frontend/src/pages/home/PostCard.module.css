@@ -1,0 +1,149 @@
+
+.postCard {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  padding: 18px;
+  width: 100%;
+  box-sizing: border-box;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.profileImage {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #eee;
+}
+
+.userInfo {
+  flex: 1;
+}
+
+.userInfo h3 {
+  font-size: 15px;
+  color: #191919;
+  margin: 0 0 3px;
+  font-weight: 650;
+}
+
+.userInfo p {
+  font-size: 13px;
+  color: #666;
+  margin: 0 0 3px;
+}
+
+.userInfo span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #777;
+}
+
+.moreButton {
+  border: none;
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+  color: #555;
+}
+
+.postBody {
+  font-size: 15px;
+  color: #262626;
+  line-height: 1.6;
+  margin: 17px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mediaContainer {
+  margin: 12px -18px 0;
+  background: #f5f5f5;
+}
+
+.postMedia {
+  display: block;
+  width: 100%;
+  max-height: 480px;
+  object-fit: contain;
+  background: #f5f5f5;
+}
+
+.engagement {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #777;
+  font-size: 13px;
+  padding: 13px 0;
+}
+
+.engagement span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.engagement svg {
+  color: #0a66c2;
+}
+
+.divider {
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-around;
+  gap: 5px;
+  padding-top: 10px;
+}
+
+.actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 10px 5px;
+  color: #666;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.actions button:hover {
+  background: #f1f5f9;
+  color: #0a66c2;
+}
+
+@media (max-width: 500px) {
+  .postCard {
+    padding: 13px;
+  }
+
+  .actions button {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .mediaContainer {
+    margin-left: -13px;
+    margin-right: -13px;
+  }
+}
