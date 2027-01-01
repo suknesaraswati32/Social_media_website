@@ -35,6 +35,7 @@ import {
 
 import {
   getAllPosts,
+  deletePost,
   createPost
 } from "../../config/redux/action/postAction/index.js";
 
@@ -46,20 +47,56 @@ import logo from "../../assets/logo.png";
 
 
 // Image URL helper
-const getImageUrl = (picture) => {
-  if (!picture || picture === "default.png") {
-    return "https://i.pravatar.cc/100?img=12";
+const getMediaUrl = (media) => {
+  if (!media) return null;
+  const raw =
+    typeof media === "string"
+      ? media
+      : media.url || media.path || media.filename || media.fileName;
+
+  if (!raw) return null;
+  if (/^(https?:\/\/|blob:|data:)/i.test(raw)) {
+    return raw;
   }
 
-  if (
-    picture.startsWith("http://") ||
-    picture.startsWith("https://")
-  ) {
-    return picture;
+  const cleanPath = raw.replace(/\\/g, "/");
+  const baseUrl = BASE_URL.replace(/\/+$/, "");
+  if (cleanPath.startsWith("/")) {
+    return `${baseUrl}${cleanPath}`;
   }
 
-  return `${BASE_URL}/uploads/${picture}`;
+  if (cleanPath.startsWith("uploads/")) {
+    return `${baseUrl}/${cleanPath}`;
+  }
+
+  return `${baseUrl}/uploads/${cleanPath}`;
 };
+
+const getImageUrl = (picture) => {
+  if (!picture) {
+    return Profilepic;
+  }
+
+  return getMediaUrl(picture) || Profilepic;
+};
+
+const isVideoMedia = (post) => {
+  const fileType = String(
+    post.fileType || post.media?.mimetype || ""
+  ).toLowerCase();
+
+  const mediaName =
+    typeof post.media === "string"
+      ? post.media
+      : post.media?.url || post.media?.filename || "";
+
+  return (
+    fileType.startsWith("video/") ||
+    ["mp4", "webm", "mov", "m4v"].includes(fileType) ||
+    /\.(mp4|webm|mov|m4v|ogg)$/i.test(mediaName)
+  );
+};
+
 
 
 // Format post date
@@ -87,13 +124,12 @@ const getTimeAgo = (date) => {
   return `${Math.floor(seconds / 86400)} days ago`;
 };
 
-
 export default function HomePage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const authState = useSelector((state) => state.auth);
-
+   
   const [postText, setPostText] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
   const [commentText, setCommentText] = useState({});
@@ -121,7 +157,28 @@ export default function HomePage() {
 
   }, [dispatch, navigate, token]);
 
+  const handleDeletePost = async (postId) => {
+  const confirmDelete = window.confirm(
+    "Are you sure you want to delete this post?"
+  );
 
+  if (!confirmDelete) return;
+
+  try {
+    await dispatch(deletePost(postId)).unwrap();
+
+    await dispatch(getAllPosts()).unwrap();
+
+    setNotification("Post deleted successfully.");
+
+  } catch (error) {
+    console.error("Delete post error:", error);
+
+    setNotification(
+      error?.message || "Unable to delete post."
+    );
+  }
+};
   const profile = authState.user;
   const currentUser = profile?.userId;
 
@@ -654,19 +711,13 @@ const handleLogout = () => {
 
               const postUser = post.userId;
               const postUserName = postUser?.name || "Professional";
-
+              const isOwner =String(post.userId?._id) === String(currentUser?._id);
               const postUserPicture = getImageUrl(
                 postUser?.profilePicture
               );
 
-              const isVideo =
-                post.fileType === "mp4" ||
-                post.fileType === "webm" ||
-                post.fileType === "mov";
-
-              const mediaUrl = post.media
-                ? `${BASE_URL}/uploads/${post.media}`
-                : "";
+              const isVideo = isVideoMedia(post);
+              const mediaUrl = getMediaUrl(post.media);
 
               return (
 
@@ -696,7 +747,15 @@ const handleLogout = () => {
                         {getTimeAgo(post.createdAt)} · Public
                       </span>
                     </div>
-
+                    {isOwner && (
+                  <button
+                    type="button"
+                    className={styles.deleteButton}
+                    onClick={() => handleDeletePost(post._id)}
+                  >
+                    Delete
+                  </button>
+                   )}
                     <button className={styles.moreButton}>
                       <MoreHorizontal size={22} />
                     </button>
@@ -707,23 +766,31 @@ const handleLogout = () => {
                   <p className={styles.postBody}>
                     {post.body}
                   </p>
+                    {mediaUrl && (
+                          <div className={styles.postMediaContainer}>
+                            {isVideo ? (
+                              <video
+                                className={styles.postMedia}
+                                src={mediaUrl}
+                                controls
+                                preload="metadata"
+                                playsInline
+                              />
+                            ) : (
+                              <img
+                                className={styles.postMedia}
+                                src={mediaUrl}
+                                alt="Post attachment"
+                                loading="lazy"
+                                onError={(e) => {
+                                  console.error("Post image failed to load:", mediaUrl);
+                                  e.currentTarget.style.display = "none";
+                                }}
+                              />
+                            )}
+                          </div>
+                        )}
 
-
-                  {post.media && (
-                    isVideo ? (
-                      <video
-                        className={styles.postMedia}
-                        src={mediaUrl}
-                        controls
-                      />
-                    ) : (
-                      <img
-                        className={styles.postMedia}
-                        src={mediaUrl}
-                        alt="Post attachment"
-                      />
-                    )
-                  )}
 
 
                   <div className={styles.postStats}>

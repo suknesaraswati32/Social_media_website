@@ -1,6 +1,5 @@
 import  {createSlice}  from "@reduxjs/toolkit"
 import {loginUser,registerUser,googleLoginUser,getAboutUser,getAllUsers} from "../../action/authAction"
-import { getAllPosts } from "../../action/postAction/index.js";
 const initialState={
   user:undefined,
   isError:false,
@@ -94,14 +93,15 @@ const authSlice=createSlice({
           action.payload?.message || "Profile fetch failed";
       })
       .addCase(getAllUsers.pending, (state) => {
-        all_users_fetched = false;
+        state.all_profiles_fetching = true;
       })
       .addCase(getAllUsers.fulfilled, (state, action) => {
-        all_users_fetched = true;
-        all_users = action.payload.profiles || [];
+        state.all_profiles_fetching = false;
+        state.all_users = action.payload.profiles || [];
       })
       .addCase(getAllUsers.rejected, (state) => {
-        all_users_fetched = false;
+        state.all_profiles_fetching = false;
+        state.isError = true;
       })
 
     }

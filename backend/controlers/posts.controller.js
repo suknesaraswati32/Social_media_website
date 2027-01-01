@@ -61,7 +61,7 @@ export const deletePost= async(req,res)=>{
      if(post.userId.toString()!== user._id.toString()){
              return res.status(401).json({message:"unauthorized"})
      }
-     await Post.deletePost({_id:post_id})
+     await Post.deleteOne({_id:post_id})
 
      return res.json({message:"Post Deleted"})
 

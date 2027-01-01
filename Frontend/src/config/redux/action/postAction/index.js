@@ -47,3 +47,27 @@ export const createPost = createAsyncThunk(
     }
   }
 );
+
+
+export const deletePost = createAsyncThunk(
+  "posts/deletePost",
+  async (post_id, thunkAPI) => {
+    try {
+      const response = await clientServer.delete("/delete_post", {
+        data: {
+          token: localStorage.getItem("token"),
+          post_id: post_id
+        }
+      });
+
+      return response.data;
+
+    } catch (err) {
+      return thunkAPI.rejectWithValue(
+        err.response?.data || {
+          message: "Unable to delete post"
+        }
+      );
+    }
+  }
+);
