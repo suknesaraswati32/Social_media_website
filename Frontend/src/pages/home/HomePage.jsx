@@ -19,7 +19,8 @@ import {
   TrendingUp,
   Plus,
   LogOut,
-  ChevronDown
+  ChevronDown,
+  X
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
@@ -36,7 +37,10 @@ import {
 import {
   getAllPosts,
   deletePost,
-  createPost
+  createPost,
+  incrementPostLike,
+  getPostComments,
+  addComment
 } from "../../config/redux/action/postAction/index.js";
 
 import {
@@ -233,17 +237,20 @@ export default function HomePage() {
       })
       .slice(0, 5);
   }, [authState.all_users, currentUser?._id, searchText]);
+   const postState = useSelector((state) => state.posts);
+    const posts = postState.posts || [];
 
-const postState = useSelector((state) => state.posts);
+    const [displayPosts, setDisplayPosts] = useState([]);
 
-const posts = postState.posts || [];
+    useEffect(() => {
+      setDisplayPosts(posts);
+    }, [posts]);
 
 const filteredPosts = useMemo(() => {
   const search = searchText.toLowerCase();
 
-  if (!search) return posts;
-
-  return posts.filter((post) => {
+  if (!search) return displayPosts;
+  return displayPosts.filter((post) => {
     const name = post.userId?.name || "";
     const body = post.body || "";
 
@@ -252,7 +259,7 @@ const filteredPosts = useMemo(() => {
       body.toLowerCase().includes(search)
     );
   });
-}, [posts, searchText]);
+}, [displayPosts, searchText]);
 
 
   // Create post
@@ -285,50 +292,42 @@ const filteredPosts = useMemo(() => {
     setIsPosting(false);
   }
 };
-  // Like post
-  const handleLike = async (postId) => {
-    try {
-      await clientServer.post("/increment_post_like", {
-        post_id: postId
-      });
-
-      dispatch(getAllPosts());
-
-    } catch (error) {
-      setNotification(
-        error.response?.data?.message || "Unable to like post."
-      );
-    }
-  };
+ 
+const handleLike = async (postId) => {
+  try {
+    await dispatch(incrementPostLike(postId)).unwrap();
+  } catch (error) {
+    console.error("Like error:", error);
+  }
+};
 
 
-  // Add comment
-  const handleComment = async (postId) => {
-    const body = commentText[postId]?.trim();
+const handleComment = async (postId) => {
+  const body = commentText[postId]?.trim();
 
-    if (!body) return;
+  if (!body) return;
 
-    try {
-      await clientServer.post("/comment", {
-        token,
+  try {
+    await dispatch(
+      addComment({
         post_id: postId,
         commentBody: body
-      });
+      })
+    ).unwrap();
 
-      setCommentText((prev) => ({
-        ...prev,
-        [postId]: ""
-      }));
+    setCommentText((prev) => ({
+      ...prev,
+      [postId]: ""
+    }));
 
-      setOpenComment(null);
-      setNotification("Comment added successfully.");
+    setNotification("Comment added successfully.");
 
-    } catch (error) {
-      setNotification(
-        error.response?.data?.message || "Unable to add comment."
-      );
-    }
-  };
+  } catch (error) {
+    setNotification(
+      error || "Unable to add comment."
+    );
+  }
+};
 
 
   // Send connection request
@@ -806,18 +805,25 @@ const handleLogout = () => {
                   <div className={styles.postActions}>
 
                     <button onClick={() => handleLike(post._id)}>
-                      <ThumbsUp size={19} />
-                      Like
+                      <ThumbsUp
+                        size={19}
+                        color={post.liked ? "#2563eb" : "currentColor"}
+                        fill={post.liked ? "#2563eb" : "none"}
+                      />
+                      {post.liked ? "Liked" : "Like"}
                     </button>
-
                     <button
-                      onClick={() =>
-                        setOpenComment(
-                          openComment === post._id
-                            ? null
-                            : post._id
-                        )
-                      }
+                      onClick={() => {
+                        if (openComment === post._id) {
+                          setOpenComment(null);
+                        } else {
+                          setOpenComment(post._id);
+
+                          if (!postState.commentsByPost?.[post._id]) {
+                            dispatch(getPostComments(post._id));
+                          }
+                        }
+                      }}
                     >
                       <MessageCircle size={19} />
                       Comment
@@ -854,61 +860,78 @@ const handleLogout = () => {
 
                   </div>
 
+                   {openComment && (
+  <div className={styles.repliesOverlay}>
+    <div className={styles.repliesHeader}>
+      <h2>Replies</h2>
 
-                  {openComment === post._id && (
+      <button onClick={() => setOpenComment(null)}>
+        <X size={28} />
+      </button>
+    </div>
 
-                    <form
-                      className={styles.commentBox}
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        handleComment(post._id);
-                      }}
-                    >
+    <div className={styles.repliesList}>
+      {postState.commentsLoadingByPost?.[openComment] ? (
+        <p>Loading comments...</p>
+      ) : (
+        (postState.commentsByPost?.[openComment] || []).map((comment) => (
+          <div className={styles.replyItem} key={comment._id}>
+            <img
+              src={getImageUrl(comment.userId?.profilePicture)}
+              alt="Profile"
+              onError={(e) => {
+                e.currentTarget.src = Profilepic;
+              }}
+            />
 
-                      <input
-                        type="text"
-                        placeholder="Write a comment..."
-                        value={commentText[post._id] || ""}
-                        onChange={(e) =>
-                          setCommentText((prev) => ({
-                            ...prev,
-                            [post._id]: e.target.value
-                          }))
-                        }
-                      />
+            <div className={styles.replyContent}>
+              <span>{comment.userId?.name || "User"}</span>
+              <p>{comment.body}</p>
+            </div>
+          </div>
+        ))
+      )}
+    </div>
 
-                      <button type="submit">
-                        <Send size={17} />
-                      </button>
+    <form
+      className={styles.replyInput}
+      onSubmit={(e) => {
+        e.preventDefault();
+        handleComment(openComment);
+      }}
+    >
+      <img src={userPicture} alt={userName} />
 
-                    </form>
+      <input
+        placeholder="Add a reply..."
+        value={commentText[openComment] || ""}
+        onChange={(e) =>
+          setCommentText((prev) => ({
+            ...prev,
+            [openComment]: e.target.value
+          }))
+        }
+      />
 
-                  )}
-
+      <button
+        type="submit"
+        disabled={!commentText[openComment]?.trim()}
+      >
+        <Send size={22} />
+      </button>
+    </form>
+  </div>
+)}
                 </article>
-
               );
             })
-
           ) : (
-
             <div className={styles.emptyCard}>
-              <Users size={38} />
-
-              <h3>No posts found</h3>
-
-              <p>
-                Be the first to share something with your
-                professional community!
-              </p>
+              No posts available. Be the first to share something!
             </div>
-
           )}
 
-        </section>
-
-
-
+        </section>  
         {/* RIGHT SIDEBAR */}
 
         <aside className={styles.rightSidebar}>
